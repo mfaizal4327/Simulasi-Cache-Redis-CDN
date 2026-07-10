@@ -1,0 +1,1293 @@
+{
+  "info": {
+    "_postman_id": "4573578b-60ae-4c54-aede-f540b202535d",
+    "name": "Cache System Demo API",
+    "description": "Demo Sistem Caching: Redis, Memcached, CDN, Strategi Cache, dan Kebijakan Eviction",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - API Overview",
+      "item": [
+        {
+          "name": "GET Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1 - Cache-Aside",
+      "item": [
+        {
+          "name": "GET All Books (1st MISS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books"
+          },
+          "response": []
+        },
+        {
+          "name": "GET All Books (2nd HIT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Book by ID (MISS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books/1"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Book by ID (HIT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books/1"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Refactoring\",\n  \"author\": \"Martin Fowler\",\n  \"price\": 310000,\n  \"genre\": \"Programming\",\n  \"stock\": 35,\n  \"publisher\": \"Addison-Wesley\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Book",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 295000,\n  \"stock\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/cache-aside/books/5"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 - Write-Through",
+      "item": [
+        {
+          "name": "POST Create Book (cache+DB)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/strategies/write-through/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Code Complete\",\n  \"author\": \"Steve McConnell\",\n  \"price\": 340000,\n  \"genre\": \"Programming\",\n  \"stock\": 20,\n  \"publisher\": \"Microsoft Press\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Book (HIT setelah write-through)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/write-through/books/1"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Book (write-through)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/strategies/write-through/books/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 325000,\n  \"stock\": 18\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET All Books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/write-through/books"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - Write-Behind",
+      "item": [
+        {
+          "name": "POST Create Book (async DB)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/strategies/write-behind/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Domain-Driven Design\",\n  \"author\": \"Eric Evans\",\n  \"price\": 390000,\n  \"genre\": \"Engineering\",\n  \"stock\": 15,\n  \"publisher\": \"Addison-Wesley\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Write Queue Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/write-behind/queue"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Force Flush to DB",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/write-behind/flush"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Read-Through",
+      "item": [
+        {
+          "name": "GET Book (MISS - auto load)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/read-through/books/2"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Book (HIT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/read-through/books/2"
+          },
+          "response": []
+        },
+        {
+          "name": "GET All Books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/read-through/books"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Member by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/read-through/members/1"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Invalidate Cache Key",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/strategies/read-through/invalidate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/strategies/read-through/stats"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5 - Redis Simulation",
+      "item": [
+        {
+          "name": "GET Redis INFO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/info"
+          },
+          "response": []
+        },
+        {
+          "name": "GET DBSIZE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/dbsize"
+          },
+          "response": []
+        },
+        {
+          "name": "String SET",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/set",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"member:1001\",\n  \"value\": \"Faizal Rahman\",\n  \"ex\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "String GET",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/get/member:1001"
+          },
+          "response": []
+        },
+        {
+          "name": "String TTL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/ttl/member:1001"
+          },
+          "response": []
+        },
+        {
+          "name": "String EXPIRE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/expire",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"member:1001\",\n  \"seconds\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "String INCR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/incr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"page:views\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "String INCRBY",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/incrby",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"borrow:count\",\n  \"amount\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "String MSET",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/mset",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pairs\": {\n    \"genre:1\": \"Programming\",\n    \"genre:2\": \"Database\",\n    \"genre:3\": \"Engineering\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "String MGET",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/mget",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keys\": [\n    \"genre:1\",\n    \"genre:2\",\n    \"genre:3\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "String KEYS genre:*",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/keys?pattern=genre:*"
+          },
+          "response": []
+        },
+        {
+          "name": "String DEL",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/del/member:1001"
+          },
+          "response": []
+        },
+        {
+          "name": "Hash HSET session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/hset",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"session:xyz789\",\n  \"fields\": {\n    \"memberId\": \"1001\",\n    \"role\": \"admin\",\n    \"loginAt\": \"2026-07-11T08:00:00Z\",\n    \"ip\": \"192.168.10.5\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hash HGETALL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/hgetall/session:xyz789"
+          },
+          "response": []
+        },
+        {
+          "name": "Hash HGET field",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/hget/session:xyz789/memberId"
+          },
+          "response": []
+        },
+        {
+          "name": "List LPUSH queue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/lpush",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"task:queue\",\n  \"values\": [\n    \"notify:1001\",\n    \"notify:1002\",\n    \"report:2001\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List LRANGE all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/lrange/task:queue?start=0&stop=-1"
+          },
+          "response": []
+        },
+        {
+          "name": "Set SADD tags",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/sadd",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:1:tags\",\n  \"members\": [\n    \"programming\",\n    \"bestseller\",\n    \"clean-code\",\n    \"featured\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set SMEMBERS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/smembers/book:1:tags"
+          },
+          "response": []
+        },
+        {
+          "name": "ZSet ZADD leaderboard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/redis/zadd",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"leaderboard\",\n  \"members\": [\n    {\n      \"score\": 9800,\n      \"member\": \"Faizal\"\n    },\n    {\n      \"score\": 8500,\n      \"member\": \"Nurul\"\n    },\n    {\n      \"score\": 7600,\n      \"member\": \"Hendra\"\n    },\n    {\n      \"score\": 9200,\n      \"member\": \"Ratna\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ZSet ZRANGE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/zrange/leaderboard?start=0&stop=-1"
+          },
+          "response": []
+        },
+        {
+          "name": "POST FLUSH DB",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/redis/flush"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6 - Memcached Simulation",
+      "item": [
+        {
+          "name": "GET Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/memcached/stats"
+          },
+          "response": []
+        },
+        {
+          "name": "SET book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/set",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:1\",\n  \"value\": \"Clean Code\",\n  \"ttl\": 60,\n  \"flags\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/memcached/get/book:1"
+          },
+          "response": []
+        },
+        {
+          "name": "GETS book (+ CAS token)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/memcached/gets/book:1"
+          },
+          "response": []
+        },
+        {
+          "name": "CAS Check-And-Set",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/cas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:1\",\n  \"value\": \"Clean Code 2nd Ed\",\n  \"ttl\": 60,\n  \"casToken\": \"PASTE_CAS_TOKEN_HERE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ADD (only if not exists)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:new\",\n  \"value\": \"New Arrival\",\n  \"ttl\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "REPLACE (only if exists)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/replace",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:1\",\n  \"value\": \"Clean Code - Replaced\",\n  \"ttl\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "APPEND",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/append",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:1\",\n  \"value\": \" [Bestseller]\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PREPEND",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/prepend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"book:1\",\n  \"value\": \"[HOT] \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "INCR counter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/incr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"borrow:count\",\n  \"amount\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DECR counter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/memcached/decr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"borrow:count\",\n  \"amount\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE key",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/memcached/delete/book:1"
+          },
+          "response": []
+        },
+        {
+          "name": "FLUSH ALL",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/memcached/flush"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7 - CDN Simulation",
+      "item": [
+        {
+          "name": "GET CDN Nodes Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/edges"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Image MISS (SUB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/resource?url=/assets/logo.png&edge=SUB"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Image HIT (SUB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/resource?url=/assets/logo.png&edge=SUB"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Image (KUL)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/resource?url=/assets/logo.png&edge=KUL"
+          },
+          "response": []
+        },
+        {
+          "name": "GET CSS file (SUB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/resource?url=/css/main.css&edge=SUB"
+          },
+          "response": []
+        },
+        {
+          "name": "GET API Books (short TTL)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/resource?url=/api/books&edge=SUB"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Font file (BKK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/resource?url=/fonts/inter.woff2&edge=BKK"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Upload to Origin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cdn/upload",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"/assets/new-cover.jpg\",\n  \"body\": {\n    \"type\": \"image\",\n    \"src\": \"new-cover.jpg\",\n    \"size\": \"180KB\"\n  },\n  \"contentType\": \"image\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalidate URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cdn/invalidate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"/assets/logo.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalidate by tag",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cdn/invalidate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tag\": \"image\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Purge ALL",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/purge"
+          },
+          "response": []
+        },
+        {
+          "name": "GET CDN Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cdn/stats"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8 - Eviction Policies",
+      "item": [
+        {
+          "name": "LRU Demo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/lru/demo"
+          },
+          "response": []
+        },
+        {
+          "name": "LRU SET item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/eviction/lru/set",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"page:home\",\n  \"value\": \"Halaman Utama\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LRU GET item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/lru/get/page:home"
+          },
+          "response": []
+        },
+        {
+          "name": "LRU Inspect",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/lru/inspect"
+          },
+          "response": []
+        },
+        {
+          "name": "LFU Demo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/lfu/demo"
+          },
+          "response": []
+        },
+        {
+          "name": "LFU Inspect",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/lfu/inspect"
+          },
+          "response": []
+        },
+        {
+          "name": "FIFO Demo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/fifo/demo"
+          },
+          "response": []
+        },
+        {
+          "name": "TTL Demo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/ttl/demo"
+          },
+          "response": []
+        },
+        {
+          "name": "TTL SET item (ttl=5s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/eviction/ttl/set",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"promo:diskon\",\n  \"value\": \"Diskon 50%!\",\n  \"ttl\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TTL GET item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/ttl/get/promo:diskon"
+          },
+          "response": []
+        },
+        {
+          "name": "TTL List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/ttl/list"
+          },
+          "response": []
+        },
+        {
+          "name": "Clear ALL eviction caches",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/eviction/all/clear"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9 - Stats and Comparison",
+      "item": [
+        {
+          "name": "GET Stats Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Redis Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/redis"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Memcached Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/memcached"
+          },
+          "response": []
+        },
+        {
+          "name": "GET CDN Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/cdn"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Eviction Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/eviction"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Database Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/database"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Cache System Comparison",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/comparison"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Reset All Stats",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/reset"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
